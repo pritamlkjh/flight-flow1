@@ -21,6 +21,8 @@ public final class AuthDtos {
 
     public record DemoLoginRequest(@NotBlank String role) {}
 
+    public record GoogleLoginRequest(@NotBlank String idToken) {}
+
     public record UserDto(
         Long id,
         String fullName,
@@ -30,11 +32,14 @@ public final class AuthDtos {
         BigDecimal walletBalance,
         int loyaltyPoints,
         String loyaltyTier,
-        boolean demoAccount
+        boolean demoAccount,
+        String authProvider,
+        String avatarUrl
     ) {
         public static UserDto from(User u) {
             return new UserDto(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(),
-                u.getRole(), u.getWalletBalance(), u.getLoyaltyPoints(), u.getLoyaltyTier(), u.isDemoAccount());
+                u.getRole(), u.getWalletBalance(), u.getLoyaltyPoints(), u.getLoyaltyTier(),
+                u.isDemoAccount(), u.getAuthProvider(), u.getAvatarUrl());
         }
     }
 

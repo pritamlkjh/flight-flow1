@@ -43,6 +43,16 @@ public class User {
     @Builder.Default
     private boolean demoAccount = false;
 
+    @Column(name = "auth_provider", nullable = false, length = 20)
+    @Builder.Default
+    private String authProvider = "LOCAL";
+
+    @Column(name = "google_sub", unique = true, length = 128)
+    private String googleSub;
+
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
     @Column(name = "created_at", nullable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();

@@ -11,6 +11,8 @@ export interface User {
   loyaltyPoints: number;
   loyaltyTier: 'BRONZE' | 'SILVER' | 'GOLD';
   demoAccount: boolean;
+  authProvider?: string;
+  avatarUrl?: string;
 }
 
 export interface Preferences {

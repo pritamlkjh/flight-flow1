@@ -18,10 +18,11 @@ Layout: **Netlify** (`frontend/flight-frontend`) + **Render Docker** (`flightapp
   - `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD`
 - Optional env vars (graceful fallback when omitted):
   - `DEMO_MODE_ENABLED=true` (enables one-click Demo Traveler / Demo Admin accounts)
+  - `GOOGLE_CLIENT_ID=<your-google-oauth-web-client-id>` (free Sign in with Google ID-token verification)
   - `LLM_PROVIDER=gemini` (or `openai` / `none`) + `LLM_API_KEY` + `LLM_MODEL`
   - `PAYMENT_PROVIDER=sandbox` (or `razorpay` + `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`)
 
-Flyway runs `V1`–`V8` automatically on first boot (`baseline-version=0`) and validates Hibernate entities (`ddl-auto=validate`). If pointed at an existing v1 Neon DB, `V8` safely copies matching `special_deal` rows into `flight_deals` (`FF-LEG-*`), skips unknown cities, logs counts to `audit_logs`, and preserves the old `special_deal` and `booking` tables intact as backup.
+Flyway runs `V1`–`V9` automatically on first boot (`baseline-version=0`) and validates Hibernate entities (`ddl-auto=validate`). If pointed at an existing v1 Neon DB, `V8` safely copies matching `special_deal` rows into `flight_deals` (`FF-LEG-*`), skips unknown cities, logs counts to `audit_logs`, and preserves the old `special_deal` and `booking` tables intact as backup.
 
 ## Netlify (React 19 + Vite Frontend)
 - Base directory: `frontend/flight-frontend`
@@ -31,3 +32,4 @@ Flyway runs `V1`–`V8` automatically on first boot (`baseline-version=0`) and v
   - `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com`
   - `VITE_WS_URL=https://YOUR-RENDER-SERVICE.onrender.com/ws`
   - `VITE_DEMO_MODE=true`
+  - `VITE_GOOGLE_CLIENT_ID=<same-google-oauth-web-client-id>` (optional; button hides cleanly when unset)
