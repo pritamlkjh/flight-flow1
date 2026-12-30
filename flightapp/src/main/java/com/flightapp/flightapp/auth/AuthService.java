@@ -3,6 +3,7 @@ package com.flightapp.flightapp.auth;
 import com.flightapp.flightapp.common.BusinessRuleException;
 import com.flightapp.flightapp.common.ConflictException;
 import com.flightapp.flightapp.common.ResourceNotFoundException;
+import com.flightapp.flightapp.security.GoogleTokenVerifier;
 import com.flightapp.flightapp.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,6 +27,7 @@ public class AuthService {
     private final SavedTravelerRepository savedTravelerRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Value("${app.demo.enabled:true}")
     private boolean demoEnabled;
@@ -40,6 +43,7 @@ public class AuthService {
             .phone(req.phone() != null ? req.phone().trim() : null)
             .passwordHash(passwordEncoder.encode(req.password()))
             .role(Role.USER)
+            .authProvider("LOCAL")
             .walletBalance(new BigDecimal("1000.00"))
             .loyaltyPoints(100)
             .build();
@@ -52,8 +56,51 @@ public class AuthService {
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
         User user = userRepository.findByEmailIgnoreCase(req.email().trim())
             .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+        if ("GOOGLE".equalsIgnoreCase(user.getAuthProvider())) {
+            throw new BusinessRuleException("USE_GOOGLE_SIGNIN", "This account uses Sign in with Google. Please continue with Google.");
+        }
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid credentials");
+        }
+        return issueTokens(user);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse googleLogin(String idToken) {
+        GoogleTokenVerifier.GoogleUserInfo info = googleTokenVerifier.verify(idToken);
+
+        User user = userRepository.findByGoogleSub(info.sub()).orElse(null);
+        if (user == null) {
+            User byEmail = userRepository.findByEmailIgnoreCase(info.email()).orElse(null);
+            if (byEmail != null) {
+                if (byEmail.isDemoAccount()) {
+                    throw new BusinessRuleException("DEMO_ACCOUNT_LINK_BLOCKED", "Google sign-in cannot be linked to a demo sandbox account.");
+                }
+                if (byEmail.getGoogleSub() != null && !byEmail.getGoogleSub().equals(info.sub())) {
+                    throw new ConflictException("GOOGLE_ACCOUNT_MISMATCH", "This email is already linked to a different Google account.");
+                }
+                byEmail.setGoogleSub(info.sub());
+                if (info.pictureUrl() != null) byEmail.setAvatarUrl(info.pictureUrl());
+                byEmail.setUpdatedAt(Instant.now());
+                user = userRepository.save(byEmail);
+            } else {
+                user = userRepository.save(User.builder()
+                    .fullName(info.name())
+                    .email(info.email())
+                    .passwordHash(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .role(Role.USER)
+                    .authProvider("GOOGLE")
+                    .googleSub(info.sub())
+                    .avatarUrl(info.pictureUrl())
+                    .walletBalance(new BigDecimal("1000.00"))
+                    .loyaltyPoints(100)
+                    .build());
+                preferenceRepository.save(UserPreference.builder().userId(user.getId()).build());
+            }
+        } else if (info.pictureUrl() != null && !info.pictureUrl().equals(user.getAvatarUrl())) {
+            user.setAvatarUrl(info.pictureUrl());
+            user.setUpdatedAt(Instant.now());
+            user = userRepository.save(user);
         }
         return issueTokens(user);
     }

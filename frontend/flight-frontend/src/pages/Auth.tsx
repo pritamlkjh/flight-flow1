@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../api/api';
+import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
 const Auth = () => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -13,7 +14,7 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const { login, register, demoLogin } = useAuth();
+  const { login, register, googleLogin, demoLogin } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next');
@@ -31,6 +32,19 @@ const Auth = () => {
         ? await login(email, password)
         : await register(fullName, email, phone, password);
       toast.success(mode === 'login' ? `Welcome back, ${user.fullName}!` : 'Account created with ₹1,000 welcome wallet credit!');
+      afterAuth(user.role);
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleGoogle = async (idToken: string) => {
+    setBusy(true);
+    try {
+      const user = await googleLogin(idToken);
+      toast.success(`Signed in with Google as ${user.fullName}!`);
       afterAuth(user.role);
     } catch (err) {
       toast.error(extractErrorMessage(err));
@@ -121,6 +135,12 @@ const Auth = () => {
             {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
+
+        <GoogleSignInButton
+          onCredential={handleGoogle}
+          disabled={busy}
+          text={mode === 'register' ? 'signup_with' : 'continue_with'}
+        />
       </div>
 
       <div className="rounded-2xl border border-amber-300/25 bg-amber-500/10 p-5">

@@ -102,9 +102,18 @@ const Navbar = ({ onOpenPalette }: NavbarProps) => {
               </Link>
               <Link
                 to="/profile"
-                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10"
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10"
               >
-                <UserIcon className="h-3.5 w-3.5" />
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.fullName}
+                    referrerPolicy="no-referrer"
+                    className="h-4 w-4 rounded-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="h-3.5 w-3.5" />
+                )}
                 <span className="hidden sm:inline">{user.fullName.split(' ')[0]}</span>
               </Link>
               <button

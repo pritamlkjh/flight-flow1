@@ -27,6 +27,11 @@ public class AuthController {
         return authService.demoLogin(req.role());
     }
 
+    @PostMapping("/google")
+    public AuthDtos.AuthResponse googleLogin(@Valid @RequestBody AuthDtos.GoogleLoginRequest req) {
+        return authService.googleLogin(req.idToken());
+    }
+
     @PostMapping("/refresh")
     public AuthDtos.AuthResponse refresh(@Valid @RequestBody AuthDtos.RefreshRequest req) {
         return authService.refresh(req.refreshToken());

@@ -3,6 +3,7 @@ package com.flightapp.flightapp.admin;
 import com.flightapp.flightapp.ai.LlmClient;
 import com.flightapp.flightapp.deal.DealStatus;
 import com.flightapp.flightapp.deal.FlightDealRepository;
+import com.flightapp.flightapp.security.GoogleTokenVerifier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ public class StatusController {
     private final FlightDealRepository dealRepository;
     private final FeatureFlagRepository featureFlagRepository;
     private final LlmClient llmClient;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Value("${app.payment.provider:sandbox}")
     private String paymentProvider;
@@ -37,6 +39,7 @@ public class StatusController {
             "aiMode", llmClient.isExternalConfigured() ? "EXTERNAL_LLM" : "PGVECTOR_FALLBACK",
             "paymentMode", paymentProvider.toUpperCase(),
             "demoEnabled", demoEnabled,
+            "googleAuthEnabled", googleTokenVerifier.isConfigured(),
             "flags", featureFlagRepository.findAll()
         );
     }

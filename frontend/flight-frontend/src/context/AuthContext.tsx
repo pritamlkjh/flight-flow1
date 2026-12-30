@@ -11,6 +11,7 @@ interface AuthContextValue {
   setCurrency: (c: Currency) => void;
   login: (email: string, password: string) => Promise<User>;
   register: (fullName: string, email: string, phone: string, password: string) => Promise<User>;
+  googleLogin: (idToken: string) => Promise<User>;
   demoLogin: (role: 'USER' | 'ADMIN') => Promise<User>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -59,6 +60,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return handleAuth(res.data);
   };
 
+  const googleLogin = async (idToken: string) => {
+    const res = await API.post('/auth/google', { idToken });
+    return handleAuth(res.data);
+  };
+
   const demoLogin = async (role: 'USER' | 'ADMIN') => {
     const res = await API.post('/auth/demo', { role });
     return handleAuth(res.data);
@@ -77,7 +83,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, preferences, currency, setCurrency, login, register, demoLogin, logout, refreshProfile, setPreferencesState: setPreferences }}
+      value={{ user, preferences, currency, setCurrency, login, register, googleLogin, demoLogin, logout, refreshProfile, setPreferencesState: setPreferences }}
     >
       {children}
     </AuthContext.Provider>
