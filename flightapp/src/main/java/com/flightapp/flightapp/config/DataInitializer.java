@@ -43,7 +43,7 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${app.admin.seed-name:FlightFlow Admin}")
     private String adminName;
 
-    @Value("${app.demo.enabled:true}")
+    @Value("${app.demo.enabled:false}")
     private boolean demoEnabled;
 
     @Override

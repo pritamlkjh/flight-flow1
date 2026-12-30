@@ -25,7 +25,7 @@ public class StatusController {
     @Value("${app.payment.provider:sandbox}")
     private String paymentProvider;
 
-    @Value("${app.demo.enabled:true}")
+    @Value("${app.demo.enabled:false}")
     private boolean demoEnabled;
 
     @GetMapping("/status")

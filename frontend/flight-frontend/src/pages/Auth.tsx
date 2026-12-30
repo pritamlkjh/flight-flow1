@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../api/api';
 import GoogleSignInButton from '../components/auth/GoogleSignInButton';
 
+const DEMO_MODE_ENABLED = import.meta.env.VITE_DEMO_MODE === 'true';
+
 const Auth = () => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
@@ -115,7 +117,7 @@ const Auth = () => {
           <input
             required
             type="email"
-            placeholder="Email address"
+            placeholder="Email / User ID"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-xl border border-white/15 bg-slate-950/70 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
@@ -143,33 +145,35 @@ const Auth = () => {
         />
       </div>
 
-      <div className="rounded-2xl border border-amber-300/25 bg-amber-500/10 p-5">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-200">
-          <Sparkles className="h-3.5 w-3.5" />
-          One-Click Demo Sandbox
-        </p>
-        <p className="mt-1 text-xs text-slate-300">
-          Explore pre-seeded bookings, Goa itinerary, live seat holds, and Admin analytics instantly.
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <button
-            disabled={busy}
-            onClick={() => handleDemo('USER')}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 text-xs font-semibold text-white hover:border-brand-400"
-          >
-            <UserCheck className="h-4 w-4 text-brand-300" />
-            Demo Traveler
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => handleDemo('ADMIN')}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/20 px-3 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/30"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            Demo Admin
-          </button>
+      {DEMO_MODE_ENABLED && (
+        <div className="rounded-2xl border border-amber-300/25 bg-amber-500/10 p-5">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-200">
+            <Sparkles className="h-3.5 w-3.5" />
+            One-Click Demo Sandbox
+          </p>
+          <p className="mt-1 text-xs text-slate-300">
+            Explore pre-seeded bookings, Goa itinerary, live seat holds, and Admin analytics instantly.
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <button
+              disabled={busy}
+              onClick={() => handleDemo('USER')}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/90 px-3 py-2.5 text-xs font-semibold text-white hover:border-brand-400"
+            >
+              <UserCheck className="h-4 w-4 text-brand-300" />
+              Demo Traveler
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => handleDemo('ADMIN')}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/20 px-3 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/30"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Demo Admin
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };
