@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <App />
-      <Toaster richColors position="top-right" theme="dark" />
+      <Toaster richColors position="bottom-left" theme="dark" />
     </AuthProvider>
   </StrictMode>
 );

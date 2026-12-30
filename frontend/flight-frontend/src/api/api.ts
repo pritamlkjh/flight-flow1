@@ -1,7 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
-export const WS_URL = import.meta.env.VITE_WS_URL || `${API_BASE_URL}/ws`;
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+export const WS_URL = import.meta.env.VITE_WS_URL || `${API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '')}/ws`;
 
 const API = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,
