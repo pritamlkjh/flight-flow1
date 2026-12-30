@@ -17,7 +17,7 @@ Layout: **Netlify** (`frontend/flight-frontend`) + **Render Docker** (`flightapp
   - `VITE_ALLOWED_ORIGINS` (e.g. `https://your-app.netlify.app,http://localhost:5173`)
   - `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD`
 - Optional env vars (graceful fallback when omitted):
-  - `DEMO_MODE_ENABLED=true` (enables one-click Demo Traveler / Demo Admin accounts)
+  - `DEMO_MODE_ENABLED=false` (default; set `true` only if intentionally enabling one-click Demo Traveler / Demo Admin sandbox accounts)
   - `GOOGLE_CLIENT_ID=<your-google-oauth-web-client-id>` (free Sign in with Google ID-token verification)
   - `LLM_PROVIDER=gemini` (or `openai` / `none`) + `LLM_API_KEY` + `LLM_MODEL`
   - `PAYMENT_PROVIDER=sandbox` (or `razorpay` + `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`)
@@ -31,5 +31,5 @@ Flyway runs `V1`–`V9` automatically on first boot (`baseline-version=0`) and v
 - Env vars:
   - `VITE_API_BASE_URL=https://YOUR-RENDER-SERVICE.onrender.com`
   - `VITE_WS_URL=https://YOUR-RENDER-SERVICE.onrender.com/ws`
-  - `VITE_DEMO_MODE=true`
+  - `VITE_DEMO_MODE=false` (default; set `true` only if intentionally showing one-click demo buttons)
   - `VITE_GOOGLE_CLIENT_ID=<same-google-oauth-web-client-id>` (optional; button hides cleanly when unset)

@@ -11,7 +11,7 @@ Full-stack travel platform built inside a single cohesive stack: **Spring Boot 4
 - **Flight-Aware Travel Itinerary Maker:** Generates day-by-day plans anchored to flight landing/takeoff buffers, **drag-and-drop reordering across days**, **day-clustered Leaflet map**, live budget & per-person split tracker, packing checklist, transit tips, **shareable friend-voting link**, PDF booklet, and `.ics` export.
 - **Built-In AI (Zero Extra Microservice):** Natural-language flight search + cited **Fare-Rule RAG Copilot** powered by `pgvector` (optionally upgraded with Gemini/OpenAI via env vars, with deterministic local fallback and Postgres caching).
 - **Admin Control Center:** Tabbed RBAC dashboard with **Recharts** revenue analytics, full **Edit Deal UI**, lifecycle state machine (`DRAFT`→`LIVE`→`PAUSED`→`EXPIRED`→`ARCHIVED`), fat-finger price anomaly guardrail, dynamic pricing toggle, flight status disruption simulator, promo codes, feature flags, audit log diffs, and support tickets.
-- **PWA & Demo Sandbox:** Installable manifest + service worker caching boarding passes and saved itineraries offline, `Ctrl+K` command palette, Sonner toasts, and **One-Click Demo Traveler / Demo Admin** logins.
+- **PWA & Optional Demo Sandbox:** Installable manifest + service worker caching boarding passes and saved itineraries offline, `Ctrl+K` command palette, Sonner toasts, and optional one-click Demo Traveler / Demo Admin logins (disabled by default).
 
 ## Architecture
 
@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` and click **Demo Traveler** or **Demo Admin** on `/auth`.
+Open `http://localhost:5173/auth` and sign in with your registered email/password or the seeded admin credentials (`ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`). Set `DEMO_MODE_ENABLED=true` and `VITE_DEMO_MODE=true` only if you want one-click demo buttons.
 
 API docs: `http://localhost:8080/swagger-ui.html`  
 Health & flags: `http://localhost:8080/api/v1/status`

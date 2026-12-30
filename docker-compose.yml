@@ -29,7 +29,7 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: pwd
       VITE_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:4173
-      DEMO_MODE_ENABLED: "true"
+      DEMO_MODE_ENABLED: "false"
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       LLM_API_KEY: ${LLM_API_KEY:-}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}

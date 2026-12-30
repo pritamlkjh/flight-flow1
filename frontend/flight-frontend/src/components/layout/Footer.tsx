@@ -14,7 +14,7 @@ const Footer = () => (
         <Link to="/itineraries" className="hover:text-white">Trip Planner</Link>
         <Link to="/my-bookings" className="hover:text-white">Manage Booking</Link>
         <Link to="/status" className="hover:text-white">System Status</Link>
-        <Link to="/auth" className="hover:text-white">Demo Access</Link>
+        <Link to="/auth" className="hover:text-white">Sign In</Link>
       </div>
     </div>
   </footer>

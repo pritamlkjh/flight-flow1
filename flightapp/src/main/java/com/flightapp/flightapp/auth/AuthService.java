@@ -29,7 +29,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleTokenVerifier;
 
-    @Value("${app.demo.enabled:true}")
+    @Value("${app.demo.enabled:false}")
     private boolean demoEnabled;
 
     @Transactional
@@ -56,6 +56,9 @@ public class AuthService {
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
         User user = userRepository.findByEmailIgnoreCase(req.email().trim())
             .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+        if (!demoEnabled && user.isDemoAccount()) {
+            throw new BusinessRuleException("DEMO_DISABLED", "Demo accounts are disabled in this environment.");
+        }
         if ("GOOGLE".equalsIgnoreCase(user.getAuthProvider())) {
             throw new BusinessRuleException("USE_GOOGLE_SIGNIN", "This account uses Sign in with Google. Please continue with Google.");
         }
