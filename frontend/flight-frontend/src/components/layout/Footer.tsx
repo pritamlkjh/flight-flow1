@@ -3,7 +3,7 @@ import { Plane } from 'lucide-react';
 
 const Footer = () => (
   <footer className="mt-16 border-t border-white/10 bg-slate-950/60 py-8 pb-20 text-xs text-slate-400 sm:pb-8">
-    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pr-32">
+    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pr-44">
       <div className="flex items-center gap-2 text-slate-200">
         <Plane className="h-4 w-4 text-brand-400" />
         <span className="font-display font-semibold">FlightFlow v2</span>
