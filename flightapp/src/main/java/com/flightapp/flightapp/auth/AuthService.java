@@ -84,8 +84,11 @@ public class AuthService {
                 byEmail.setUpdatedAt(Instant.now());
                 user = userRepository.save(byEmail);
             } else {
+                String safeName = info.name() != null && info.name().length() > 120
+                    ? info.name().substring(0, 120)
+                    : info.name();
                 user = userRepository.save(User.builder()
-                    .fullName(info.name())
+                    .fullName(safeName)
                     .email(info.email())
                     .passwordHash(passwordEncoder.encode(UUID.randomUUID().toString()))
                     .role(Role.USER)

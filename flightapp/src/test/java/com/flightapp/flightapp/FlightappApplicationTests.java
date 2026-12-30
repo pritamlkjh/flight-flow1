@@ -119,4 +119,25 @@ class FlightappApplicationTests {
         assertEquals("BOOK_NOW", dealService.evaluateBuyAdvice(d, new BigDecimal("6000")).advice());
         assertEquals(64, jwtService.hashToken("sample").length());
     }
+
+    @Test
+    void corsAllowsNetlifyAndBlocksUnknownOrigin() throws Exception {
+        mockMvc.perform(options("/api/v1/ai/copilot")
+                .header("Origin", "https://flight-flow1.netlify.app")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "content-type"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Origin", "https://flight-flow1.netlify.app"));
+
+        mockMvc.perform(options("/api/v1/status")
+                .header("Origin", "https://deploy-preview-3--flight-flow1.netlify.app")
+                .header("Access-Control-Request-Method", "GET"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Origin", "https://deploy-preview-3--flight-flow1.netlify.app"));
+
+        mockMvc.perform(options("/api/v1/status")
+                .header("Origin", "https://evil.example.com")
+                .header("Access-Control-Request-Method", "GET"))
+            .andExpect(status().isForbidden());
+    }
 }
