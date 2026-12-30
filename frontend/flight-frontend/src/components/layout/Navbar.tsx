@@ -30,24 +30,24 @@ const Navbar = ({ onOpenPalette }: NavbarProps) => {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-cyan-400 text-slate-950 shadow-glow">
             <Plane className="h-5 w-5" />
           </span>
           <div className="leading-tight">
             <p className="font-display text-lg font-bold tracking-tight text-white">FlightFlow</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-brand-200/80">Smart Travel v2</p>
+            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-brand-200/80">Smart Travel v2</p>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           {links.map(({ to, label, icon: Icon }) => {
             const active = loc.pathname === to || (to !== '/' && loc.pathname.startsWith(to));
             return (
               <Link
                 key={to}
                 to={to}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-medium transition xl:px-3 xl:text-sm ${
                   active ? 'bg-brand-500/20 text-brand-200 ring-1 ring-brand-400/30' : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -59,7 +59,7 @@ const Navbar = ({ onOpenPalette }: NavbarProps) => {
           {user?.role === 'ADMIN' && (
             <Link
               to="/admin/dashboard"
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-medium transition xl:px-3 xl:text-sm ${
                 loc.pathname.startsWith('/admin') ? 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/30' : 'text-amber-200/90 hover:bg-amber-400/10'
               }`}
             >

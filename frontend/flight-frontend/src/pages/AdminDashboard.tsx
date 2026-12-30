@@ -202,7 +202,7 @@ const AdminDashboard = () => {
                   <BarChart data={analytics.topRoutes}>
                     <XAxis dataKey="route" stroke="#94a3b8" fontSize={12} />
                     <YAxis stroke="#94a3b8" fontSize={12} />
-                    <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 12 }} />
+                    <Tooltip cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }} contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 12 }} />
                     <Bar dataKey="revenue" fill="#38bdf8" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

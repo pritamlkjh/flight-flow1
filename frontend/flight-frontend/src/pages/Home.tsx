@@ -104,6 +104,8 @@ const Home = () => {
       setNlSummary(`${res.data.parsedSummary} [${res.data.source}]`);
       if (res.data.from) setFrom(res.data.from);
       if (res.data.to) setTo(res.data.to);
+      if (res.data.maxPrice != null) setMaxPrice(String(res.data.maxPrice));
+      if (res.data.maxStops != null) setMaxStops(String(res.data.maxStops));
     } catch (err) {
       toast.error(extractErrorMessage(err));
     } finally {
