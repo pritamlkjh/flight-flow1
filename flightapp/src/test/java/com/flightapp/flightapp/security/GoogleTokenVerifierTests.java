@@ -82,4 +82,25 @@ class GoogleTokenVerifierTests {
         String badSig = signToken(otherRsaPair, "https://accounts.google.com", CLIENT_ID, true, Instant.now().plus(10, ChronoUnit.MINUTES));
         assertThrows(BadCredentialsException.class, () -> verifier.verifyWithKeyLookup(badSig, resolver));
     }
+
+    @Test
+    void allowsMinorClockSkewAndTruncatesLongNames() {
+        GoogleTokenVerifier verifier = new GoogleTokenVerifier(CLIENT_ID);
+        String longName = "A".repeat(160);
+        String jwt = Jwts.builder()
+            .header().keyId("test-kid-1").and()
+            .issuer("https://accounts.google.com")
+            .audience().add(CLIENT_ID).and()
+            .subject("google-sub-skew")
+            .claim("email", "skew@example.com")
+            .claim("email_verified", true)
+            .claim("name", longName)
+            .issuedAt(Date.from(Instant.now().minus(5, ChronoUnit.MINUTES)))
+            .expiration(Date.from(Instant.now().minus(20, ChronoUnit.SECONDS)))
+            .signWith(rsaPair.getPrivate(), Jwts.SIG.RS256)
+            .compact();
+
+        var info = verifier.verifyWithKeyLookup(jwt, kid -> rsaPair.getPublic());
+        assertEquals(120, info.name().length());
+    }
 }

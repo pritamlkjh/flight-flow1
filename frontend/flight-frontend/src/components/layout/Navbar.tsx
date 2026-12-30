@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Plane, Compass, CalendarRange, Ticket, Heart, ShieldCheck, LogOut, Search, Wallet, User as UserIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +13,11 @@ const Navbar = ({ onOpenPalette }: NavbarProps) => {
   const { user, logout, currency, setCurrency } = useAuth();
   const loc = useLocation();
   const navigate = useNavigate();
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.avatarUrl]);
 
   const links = [
     { to: '/', label: 'Deals', icon: Plane },
@@ -104,11 +110,12 @@ const Navbar = ({ onOpenPalette }: NavbarProps) => {
                 to="/profile"
                 className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/10"
               >
-                {user.avatarUrl ? (
+                {user.avatarUrl && !avatarFailed ? (
                   <img
                     src={user.avatarUrl}
                     alt={user.fullName}
                     referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
                     className="h-4 w-4 rounded-full object-cover"
                   />
                 ) : (

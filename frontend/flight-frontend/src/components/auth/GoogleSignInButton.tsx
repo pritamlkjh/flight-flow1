@@ -55,12 +55,13 @@ const GoogleSignInButton = ({ onCredential, disabled = false, text = 'continue_w
         },
         auto_select: false,
       });
+      const width = Math.min(320, Math.max(220, containerRef.current.clientWidth || 320));
       window.google.accounts.id.renderButton(containerRef.current, {
         theme: 'filled_black',
         size: 'large',
         shape: 'pill',
         text,
-        width: 320,
+        width,
       });
     };
 

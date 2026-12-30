@@ -4,6 +4,7 @@ import com.flightapp.flightapp.common.BusinessRuleException;
 import io.jsonwebtoken.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -24,15 +25,20 @@ public class GoogleTokenVerifier {
     private static final String GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
     private static final Set<String> VALID_ISSUERS = Set.of("https://accounts.google.com", "accounts.google.com");
     private static final Duration CACHE_TTL = Duration.ofHours(1);
+    private static final Duration FORCED_REFRESH_COOLDOWN = Duration.ofSeconds(30);
 
     private final String clientId;
     private final RestClient restClient;
     private final Map<String, PublicKey> keyCache = new ConcurrentHashMap<>();
     private volatile Instant cacheLoadedAt = Instant.EPOCH;
+    private volatile Instant lastForcedRefreshAt = Instant.EPOCH;
 
     public GoogleTokenVerifier(@Value("${app.google.client-id:}") String clientId) {
         this.clientId = clientId != null ? clientId.trim() : "";
-        this.restClient = RestClient.builder().build();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(5));
+        this.restClient = RestClient.builder().requestFactory(factory).build();
     }
 
     public boolean isConfigured() {
@@ -52,6 +58,7 @@ public class GoogleTokenVerifier {
         }
         try {
             Claims claims = Jwts.parser()
+                .clockSkewSeconds(60)
                 .keyLocator(new LocatorAdapter<Key>() {
                     @Override
                     protected Key locate(ProtectedHeader header) {
@@ -93,11 +100,15 @@ public class GoogleTokenVerifier {
             if (name == null || name.isBlank()) {
                 name = email.split("@")[0];
             }
+            name = name.trim();
+            if (name.length() > 120) {
+                name = name.substring(0, 120);
+            }
             String picture = claims.get("picture", String.class);
             if (picture != null && picture.length() > 500) {
                 picture = null;
             }
-            return new GoogleUserInfo(sub, email.trim().toLowerCase(Locale.ROOT), name.trim(), picture);
+            return new GoogleUserInfo(sub, email.trim().toLowerCase(Locale.ROOT), name, picture);
         } catch (BadCredentialsException ex) {
             throw ex;
         } catch (JwtException | IllegalArgumentException ex) {
@@ -108,12 +119,14 @@ public class GoogleTokenVerifier {
 
     private PublicKey resolveGoogleKey(String kid) {
         if (kid == null || kid.isBlank()) return null;
-        if (Instant.now().isAfter(cacheLoadedAt.plus(CACHE_TTL)) || keyCache.isEmpty()) {
+        Instant now = Instant.now();
+        if (now.isAfter(cacheLoadedAt.plus(CACHE_TTL)) || keyCache.isEmpty()) {
             refreshJwks();
         }
         PublicKey key = keyCache.get(kid);
-        if (key == null) {
-            // Refresh once on unseen kid to support seamless Google key rotation
+        if (key == null && now.isAfter(lastForcedRefreshAt.plus(FORCED_REFRESH_COOLDOWN))) {
+            // Rate-limited refresh on unseen kid to support key rotation without JWKS spam
+            lastForcedRefreshAt = now;
             refreshJwks();
             key = keyCache.get(kid);
         }
