@@ -1,13 +1,17 @@
-import { Navigate } from "react-router-dom";
-import type { ReactElement } from "react";
+import { Navigate, useLocation } from 'react-router-dom';
+import type { ReactElement } from 'react';
+import { useAuth } from '../context/AuthContext';
 
-const ProtectedRoute = ({ children }: { children: ReactElement }) => {
-  const isAdmin = localStorage.getItem("admin");
+const ProtectedRoute = ({ children, requireAdmin = false }: { children: ReactElement; requireAdmin?: boolean }) => {
+  const { user } = useAuth();
+  const loc = useLocation();
 
-  if (!isAdmin) {
-    return <Navigate to="/admin" />;
+  if (!user) {
+    return <Navigate to={`/auth?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   }
-
+  if (requireAdmin && user.role !== 'ADMIN') {
+    return <Navigate to="/" replace />;
+  }
   return children;
 };
 
