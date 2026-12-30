@@ -21,7 +21,7 @@ Layout: **Netlify** (`frontend/flight-frontend`) + **Render Docker** (`flightapp
   - `LLM_PROVIDER=gemini` (or `openai` / `none`) + `LLM_API_KEY` + `LLM_MODEL`
   - `PAYMENT_PROVIDER=sandbox` (or `razorpay` + `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`)
 
-Flyway runs `V1`–`V7` automatically on first boot and validates Hibernate entities (`ddl-auto=validate`).
+Flyway runs `V1`–`V8` automatically on first boot (`baseline-version=0`) and validates Hibernate entities (`ddl-auto=validate`). If pointed at an existing v1 Neon DB, `V8` safely copies matching `special_deal` rows into `flight_deals` (`FF-LEG-*`), skips unknown cities, logs counts to `audit_logs`, and preserves the old `special_deal` and `booking` tables intact as backup.
 
 ## Netlify (React 19 + Vite Frontend)
 - Base directory: `frontend/flight-frontend`
